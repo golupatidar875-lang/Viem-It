@@ -1,0 +1,114 @@
+Original prompt: Implement Dynamic Carry/Borrow Column UI for GameBoard per the provided plan.
+
+- Initialized progress tracking.
+- Implemented dynamic carry/borrow boxes and column-based vertical question UI in src/components/GameBoard.jsx.
+- Added carry/borrow validation for add/sub and reset handling for new questions + clear action.
+- Verified build with `npm run build` (success).
+- Ran web_game_playwright_client; due route guard without pre-set token it captured login screen screenshot only.
+- Ran supplemental Playwright checks with token seeded in localStorage and validated:
+  - add wrong carry blocks score
+  - sub wrong borrow blocks score
+  - mul mode shows no carry/borrow inputs
+  - clear resets answer and carry inputs
+- Captured UI screenshots:
+  - output/manual-pw-add.png
+  - output/manual-pw-sub.png
+  - output/manual-pw-mul.png
+- Refactored GameBoard timer helpers to useCallback and updated effect dependencies to resolve hook-order lint error.
+- Re-ran web_game_playwright_client after callback/dependency refactor (still blocked at login without token).
+- Re-ran supplemental token-seeded Playwright checks; all assertions passed again.
+- Reverted an experimental timer/init refactor and kept the stable callback-based version.
+- Rebuilt and re-ran tests after rollback:
+  - web_game_playwright_client run completed (login screen due route guard)
+  - token-seeded Playwright assertions all passed again
+  - latest gameplay screenshot: output/manual-pw3-add.png
+
+- Implemented new clean single-version `src/components/GameBoard.jsx`:
+  - Removed legacy/commented duplicate versions.
+  - Added right-to-left direct answer entry (no box selection required).
+  - Added `Delete` (one-by-one backspace style), `Clear` (answer + carry/borrow reset), and `End Game` (save + finish).
+  - Added carry/borrow validation in scoring for add/sub.
+  - Added one-time score save guard to prevent duplicate `/api/score` submissions.
+  - Added unified finish flow for end button + last question + timeout.
+- Backend updates in `backend/server.js`:
+  - Added protected `GET /api/history` endpoint (`limit` query, clamped 1..100, latest-first by `playedAt`).
+  - Hardened `/api/leaderboard` response to always return an array.
+- Rebuilt `src/components/Leaderboard.jsx`:
+  - Added two-tab UI: `Top Leaderboard` and `My History`.
+  - Added safe fetch handling (`res.ok` checks, JSON parse safety, non-array fallback).
+  - Added loading/error/empty states for both tabs.
+- Updated game-flow hover styles (reduced pink glow, modern cyan/teal hover treatment):
+  - `src/components/ModeSelection.jsx`
+  - `src/components/LevelSelection.jsx`
+  - `src/components/Leaderboard.jsx`
+  - `src/components/GameBoard.jsx`
+- Verification:
+  - `npm run build` passed.
+  - `npm run lint` still fails on pre-existing repo-level issues (backend CommonJS lint env, Navbar effect rule, AuthScreen/Multiplayer unused vars), not newly introduced by this change set.
+- Additional runtime smoke (manual Playwright script using skill runtime):
+  - Started local backend + frontend and ran signup -> mul/easy -> keypad -> delete -> clear -> end game -> leaderboard/history flow.
+  - Confirmed behaviors:
+    - right-to-left answer fill works
+    - delete one-by-one works
+    - clear resets all visible answer digits
+    - history tab renders without crash and shows data/empty state correctly
+  - Initial `/api/history` 404 observed due an older backend process still bound to port 5000 (stale process, not code defect in latest `server.js`).
+  - After clean backend restart, `/api/history` returned auth 401 as expected when unauthenticated, and leaderboard/history routes rendered correctly in browser flow.
+  - Captured smoke artifacts:
+    - `output/manual-smoke-continue.png`
+    - `output/manual-smoke-continue-error.png` (from first failing attempt)
+    - `output/web-game-run4/shot-0.png`
+    - `output/web-game-run4/shot-1.png`
+  - Stopped all spawned local server processes after validation.
+- Lint and config hardening follow-up:
+  - Updated `eslint.config.js` with split flat config blocks:
+    - base JS rules
+    - backend Node/CommonJS globals
+    - frontend React hooks/refresh rules only under `src/`
+  - Fixed `Navbar.jsx` React hook lint issues by removing state-setting effects and using direct token read + explicit mobile menu close handlers on interactions.
+  - Fixed unused vars in:
+    - `src/components/AuthScreen.jsx`
+    - `src/components/MultiplayerBoard.jsx`
+    - backend catch blocks in auth middleware/routes.
+- Verification after cleanup:
+  - `npm run lint` passed with zero errors.
+  - `npm run build` passed.
+
+- Login/server reliability hardening (current task):
+  - Backend:
+    - Added DB guard middleware `backend/middleware/dbMiddleware.js` with standardized `503` response:
+      - `{ code: "DB_UNAVAILABLE", message: "Database offline. Start MongoDB and try again." }`
+    - Updated `backend/server.js`:
+      - Added fail-fast Mongoose config (`bufferCommands=false`, `serverSelectionTimeoutMS=5000`).
+      - Added `GET /api/health` with API/DB status payload.
+      - Applied DB guard to `/api/auth`, `/api/score`, `/api/leaderboard`, `/api/history`.
+    - Updated `backend/routes/authRoutes.js`:
+      - Structured internal error payloads (`AUTH_SIGNUP_ERROR`, `AUTH_LOGIN_ERROR`).
+      - Implemented legacy plain-text password auto-upgrade to bcrypt on successful login.
+    - Updated `backend/models/User.js` pre-save hook to skip hashing when password is already bcrypt.
+  - Frontend:
+    - Added `src/utils/apiClient.js` with safe JSON parsing and consistent API error handling.
+    - Updated `src/components/Login.jsx` and `src/components/Signup.jsx` to use the API client and show clearer messages for DB offline/network/validation errors.
+  - Local run UX:
+    - Added one-command starter script `scripts/dev-all.mjs`.
+    - Added npm scripts:
+      - `npm run dev:all`
+      - `npm run dev:check-db`
+    - Added Mongo precheck output with exact local fix command.
+    - Replaced `README.md` with project-specific run, health, and troubleshooting docs.
+
+- Validation (current task):
+  - `npm run lint` passed.
+  - `npm run build` passed.
+  - Confirmed offline behavior:
+    - `GET /api/health` => `{"api":"up","db":"disconnected","code":"DB_UNAVAILABLE"}`
+    - `POST /api/auth/login` => HTTP `503` + `DB_UNAVAILABLE` JSON body.
+  - Confirmed online behavior after starting local Mongo:
+    - `GET /api/health` => `{"api":"up","db":"connected","code":"OK"}`
+    - Signup/login/protected routes (`/api/leaderboard`, `/api/score`, `/api/history`) all succeeded.
+  - Confirmed legacy password migration:
+    - Seeded a plain-text password test user directly in DB.
+    - Login succeeded.
+    - Stored password upgraded to bcrypt (`LEGACY_PWD_IS_BCRYPT=true`).
+  - Ran skill-required Playwright client and inspected latest screenshot:
+    - `output/web-game/shot-0.png` (login form visible and interactive).

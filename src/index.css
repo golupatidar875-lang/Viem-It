@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@source "../index.html";
+@source "./**/*.{js,ts,jsx,tsx}";
+
+@theme {
+  --color-gaming-dark: #0f2027;
+  --color-gaming-primary: #00ffff;
+  --color-gaming-secondary: #ff00ff;
+  --font-orbitron: 'Orbitron', sans-serif;
+  --breakpoint-lg: 995px;
+}
+
+@layer base {
+  body {
+    background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+    @apply bg-gaming-dark text-white font-orbitron min-h-screen selection:bg-gaming-primary selection:text-black;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply px-6 py-3 rounded-lg bg-gaming-primary text-black font-bold uppercase tracking-wider transition-all duration-300 hover:bg-gaming-secondary hover:text-white active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed inline-block text-center;
+
+    &:hover {
+      box-shadow: 0 0 15px #d32304;
+    }
+  }
+
+  .btn-secondary {
+    @apply px-4 py-2 rounded-lg border border-gaming-primary text-gaming-primary font-bold uppercase tracking-wider transition-all duration-300 hover:bg-gaming-primary hover:text-black active:scale-95;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3 rounded-lg bg-gray-800/80 border border-gray-700 text-white placeholder-gray-400 focus:border-gaming-primary focus:ring-2 focus:ring-gaming-primary/50 focus:outline-none transition-all text-center;
+  }
+
+  .card-container {
+    @apply bg-black/60 backdrop-blur-md border border-gaming-primary/30 rounded-2xl p-8 w-full max-w-md mx-auto transition-all;
+    box-shadow: 0 0 25px rgba(0, 255, 255, 0.1);
+
+    &:hover {
+      box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+    }
+  }
+
+  .nav-link {
+    @apply text-gray-300 hover:text-gaming-primary transition-colors duration-300 uppercase tracking-widest text-sm font-bold cursor-pointer;
+  }
+
+  .nav-link.active {
+    @apply text-gaming-primary border-b-2 border-gaming-primary;
+  }
+}
+
+/* Animations */
+@keyframes float {
+  0% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}

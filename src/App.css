@@ -1,0 +1,105 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+
+body {
+  margin: 0;
+  font-family: 'Orbitron', sans-serif;
+  background: radial-gradient(circle at top, #0f2027, #000000);
+  color: white;
+  min-height: 100vh;
+}
+
+.card {
+  margin: 60px auto;
+  padding: 40px;
+  width: 350px;
+  text-align: center;
+  border-radius: 20px;
+  background: rgba(0,0,0,0.5);
+  box-shadow: 0 0 25px #00ffff;
+  transition: 0.4s;
+  position: relative;
+}
+
+.card:hover {
+  box-shadow: 0 0 40px #ff00ff;
+}
+
+button {
+  padding: 12px 25px;
+  margin-top: 15px;
+  font-size: 16px;
+  border: none;
+  border-radius: 10px;
+  background: #00ffff;
+  color: black;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #ff00ff;
+  box-shadow: 0 0 15px #ff00ff;
+}
+
+input {
+  padding: 10px;
+  margin-top: 15px;
+  border-radius: 8px;
+  border: none;
+  text-align: center;
+  font-size: 16px;
+}
+
+.vertical-question {
+  font-size: 40px;
+  font-weight: bold;
+  margin: 25px 0;
+  text-align: right;
+}
+
+.vertical-question .line {
+  padding: 5px 20px;
+}
+
+.vertical-question .separator {
+  border-bottom: 3px solid white;
+  margin: 5px 0;
+}
+
+.carry-row {
+  display: flex;
+  justify-content: flex-end;
+  height: 20px;
+}
+
+.carry-box {
+  color: #000;
+  background: #ffeb3b;
+  border: 2px solid #fbc02d;
+  border-radius: 4px;
+  font-size: 20px;
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+  margin-right: 5px;
+  box-shadow: 0 0 4px rgba(0,0,0,0.2);
+}
+
+.back-btn {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background: #00ffff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.back-btn:hover {
+  background: hsl(56, 93%, 41%);
+  box-shadow: 0 0 15px #c00621;
+}
