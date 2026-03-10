@@ -39,6 +39,14 @@ npm run dev
 MONGO_URI=mongodb://127.0.0.1:27017/mathgame
 JWT_SECRET=your_secret
 PORT=5000
+# Optional: enable password reset email delivery
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USER=you@example.com
+SMTP_PASS=your_smtp_password
+EMAIL_FROM="Fun Digit" <noreply@example.com>
+# Optional: used for reset links if deployed behind a reverse proxy
+APP_URL=http://localhost:5173
 ```
 
 `MONGODB_URI` is also supported.
@@ -71,4 +79,5 @@ If MongoDB is offline, DB-dependent routes return:
   - `npm run dev:check-db`
 - If auth fails with old accounts:
   - login now auto-upgrades legacy plain-text passwords to bcrypt on successful login.
+"# Viem-It" 
 "# Viem-It" 
